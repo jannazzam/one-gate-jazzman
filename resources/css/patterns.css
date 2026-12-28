@@ -1,0 +1,134 @@
+@layer base {
+    [x-cloak],
+    [hidden] {
+        display: none !important;
+    }
+
+    body {
+        @apply bg-surface-muted text-on-surface font-body antialiased;
+    }
+}
+
+/* Architectural deep-pine grid pattern for auth & dark hero panels */
+.arch-grid {
+    background-image:
+        linear-gradient(to right, #16332b 1px, transparent 1px),
+        linear-gradient(to bottom, #16332b 1px, transparent 1px);
+    background-size: 48px 48px;
+}
+
+/* Reusable semantic component classes shared across Stitch-aligned screens */
+@layer components {
+    .ui-surface-card {
+        @apply bg-surface-card border border-outline rounded-ui-lg shadow-xs;
+    }
+
+    .ui-control {
+        @apply w-full rounded-ui border border-outline-strong bg-surface-card px-gutter-md py-gutter-sm font-body text-body-md text-on-surface-card placeholder:text-on-surface-muted transition-colors focus:outline-none focus:ring-2 focus:border-primary focus:ring-primary/20 disabled:bg-slate-100 disabled:text-on-surface-muted disabled:cursor-not-allowed;
+    }
+
+    .ui-control-error {
+        @apply border-crimson focus:border-crimson focus:ring-crimson/20;
+    }
+
+    .sidebar-nav-item {
+        @apply flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded-ui text-sidebar-muted hover:text-on-sidebar hover:bg-sidebar-active/60 transition-colors;
+    }
+
+    .sidebar-nav-active {
+        @apply flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded-ui bg-sidebar-active text-on-sidebar border-l-[3px] border-sidebar-accent transition-colors;
+    }
+
+    .toast-progress-bar {
+        transform-origin: left center;
+        animation: toast-progress var(--toast-duration, 4500ms) linear forwards;
+    }
+
+    .toast-card:hover .toast-progress-bar {
+        animation-play-state: paused;
+    }
+
+    .loader-bar-indeterminate {
+        animation: loader-indeterminate 1.25s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+    }
+
+    .wysiwyg-content {
+        @apply font-body text-body-md text-on-surface-card leading-relaxed break-words;
+    }
+
+    .wysiwyg-content[data-placeholder]:empty::before {
+        content: attr(data-placeholder);
+        @apply text-on-surface-muted pointer-events-none block;
+    }
+
+    .wysiwyg-content h2 {
+        @apply font-headline text-headline-md text-on-surface mt-4 mb-2 first:mt-0;
+    }
+
+    .wysiwyg-content h3 {
+        @apply font-title text-title-lg text-on-surface mt-3 mb-1.5 first:mt-0;
+    }
+
+    .wysiwyg-content p {
+        @apply my-2 first:mt-0 last:mb-0;
+    }
+
+    .wysiwyg-content ul {
+        @apply list-disc pl-5 my-2 space-y-1;
+    }
+
+    .wysiwyg-content ol {
+        @apply list-decimal pl-5 my-2 space-y-1;
+    }
+
+    .wysiwyg-content blockquote {
+        @apply border-l-[3px] border-primary bg-emerald-container/40 px-3.5 py-2 my-3 rounded-r-ui text-on-surface-subtle italic;
+    }
+
+    .wysiwyg-content a {
+        @apply text-primary underline hover:text-primary-hover;
+    }
+
+    .wysiwyg-content code {
+        @apply font-mono text-mono-sm bg-surface-subtle border border-outline px-1.5 py-0.5 rounded-ui-sm;
+    }
+
+    .wysiwyg-toolbar-btn {
+        @apply h-8 min-w-8 px-2 rounded-ui-sm inline-flex items-center justify-center text-on-surface-subtle hover:text-on-surface-card hover:bg-surface-card border border-transparent transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed;
+    }
+
+    .wysiwyg-toolbar-btn-active {
+        @apply bg-primary-container text-primary border-primary/25 shadow-2xs;
+    }
+}
+
+@keyframes loader-indeterminate {
+    0% {
+        transform: translateX(-100%) scaleX(0.35);
+    }
+
+    50% {
+        transform: translateX(35%) scaleX(0.65);
+    }
+
+    100% {
+        transform: translateX(100%) scaleX(0.35);
+    }
+}
+
+@keyframes toast-progress {
+    from {
+        transform: scaleX(1);
+    }
+
+    to {
+        transform: scaleX(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toast-progress-bar,
+    .loader-bar-indeterminate {
+        animation: none;
+    }
+}
