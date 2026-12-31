@@ -33,7 +33,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         if (config('app.url')) {
-            URL::forceRooUrl(config('app.url'));
+            URL::forceRootUrl(config('app.url'));
             URL::forceScheme('https');
         }
         Gate::policy(User::class, UserPolicy::class);
