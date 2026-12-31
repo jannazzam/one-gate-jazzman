@@ -1,7 +1,7 @@
 @props([
     'title' => 'Masuk',
     'appName' => null,
-    'subtitle' => 'Centralized SSO Portal',
+    'subtitle' => 'PT. Jann Azzam Mandiri',
     'headline' => 'Satu gerbang terpusat untuk seluruh aplikasi Anda.',
     'description' => 'Kelola identitas pengguna, hak akses project, dan handshake SSO lintas aplikasi dalam satu portal aman.',
     'features' => [
@@ -25,6 +25,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="icon" type="image/png" href="{{ asset('assets/images/jazzman_logo (1).png') }}">
     <title>{{ $pageTitle }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
@@ -40,8 +41,8 @@
                 {{-- Top Brand Badge --}}
                 <div class="flex items-center justify-between gap-gutter-md">
                     <a href="{{ url('/') }}" class="flex items-center gap-gutter-md">
-                        <div class="w-10 h-10 rounded-ui bg-primary flex items-center justify-center shrink-0">
-                            <x-heroicon-o-cube class="w-5 h-5 text-on-primary" />
+                        <div class="w-20 h-16 flex items-center justify-center shrink-0">
+                            <img src="{{ asset('assets/images/jazzman_logo_dark.png') }}" class="w-full h-full object-contain" alt="Jann Azzam Mandiri">
                         </div>
                         <div class="flex flex-col">
                             <span class="font-title text-title-lg text-on-sidebar leading-tight">{{ $resolvedAppName }}</span>
@@ -75,7 +76,7 @@
                     <div class="rounded-ui bg-sidebar-active border border-sidebar-border px-gutter-md py-gutter-sm inline-flex items-center gap-gutter-sm">
                         <span class="w-2 h-2 rounded-full bg-emerald shrink-0" aria-hidden="true"></span>
                         <span class="font-mono text-mono-sm text-sidebar-muted whitespace-nowrap">
-                            PHP {{ PHP_MAJOR_VERSION }}.{{ PHP_MINOR_VERSION }} &middot; Laravel {{ $laravelMajor }} &middot; {{ $dbDriver }}
+                            Portal Online &middot; PT Jann Azzam Mandiri
                         </span>
                     </div>
                     <span class="font-body text-body-sm text-sidebar-muted">&copy; {{ date('Y') }} Jazzman</span>

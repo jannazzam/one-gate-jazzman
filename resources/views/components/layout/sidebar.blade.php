@@ -4,7 +4,7 @@
 ])
 
 @php
-    $resolvedAppName = $appName ?? config('crud.ui.app_name', config('app.name', 'Jazzman Workspace'));
+    $resolvedAppName = $appName ?? config('crud.ui.app_name', config('app.name', 'Jazzman One Gate'));
     $groupedItems = collect($items)->groupBy(fn ($item) => $item['group'] ?? '');
     $dbDriver = strtoupper((string) config('database.default', 'mysql'));
     $laravelMajor = explode('.', app()->version())[0] ?? '13';
@@ -31,9 +31,9 @@
     <div class="flex flex-col min-h-0 flex-1">
         {{-- Brand Header --}}
         <div class="h-16 px-gutter-xl flex items-center justify-between border-b border-sidebar-border shrink-0">
-            <a href="{{ url('/') }}" class="flex items-center gap-gutter-md min-w-0">
-                <span class="w-8 h-8 rounded-ui bg-primary flex items-center justify-center shrink-0">
-                    <x-heroicon-o-cube class="w-4 h-4 text-on-primary" />
+            <a href="{{ url('/') }}" class="flex items-center gap-gutter-sm min-w-0">
+                <span class="w-12 h-10 flex items-center justify-center shrink-0">
+                    <img src="{{ asset('assets/images/jazzman_logo_dark.png') }}" class="w-full h-full object-contain" alt="Jann Azzam Mandiri">
                 </span>
                 <span class="font-title text-title-sm text-on-sidebar leading-tight truncate">{{ $resolvedAppName }}</span>
             </a>

@@ -1,29 +1,27 @@
 @php
-    $projectItems = $projects->map(static function ($project): array {
+    $targetOptions = [];
+    $targetLabels = [];
+
+    foreach ($projects as $project) {
         $host = (string) parse_url((string) $project->base_url, PHP_URL_HOST);
         $port = parse_url((string) $project->base_url, PHP_URL_PORT);
-        $domain = $host !== '' ? ($port ? "{$host}:{$port}" : $host) : (string) $project->base_url;
+        $domainLabel = $host !== '' ? ($port ? "{$host}:{$port}" : $host) : (string) $project->base_url;
+        $projectId = (string) $project->getKey();
 
-        return [
-            'id' => (string) $project->getKey(),
-            'name' => (string) $project->name,
-            'slug' => (string) $project->slug,
-            'domain' => $domain,
-            'description' => (string) ($project->description ?? ''),
-        ];
-    })->values()->all();
+        $targetOptions[$projectId] = "{$project->name} ({$domainLabel})";
+        $targetLabels[$projectId] = (string) $project->name;
+    }
 
-    $targetLabels = collect($projectItems)->pluck('name', 'id')->all();
     if ($allowPortalLogin) {
+        $targetOptions['__portal__'] = 'Portal Admin SSO (Kelola Project & Pengguna)';
         $targetLabels['__portal__'] = 'Portal Admin SSO';
     }
 @endphp
 
-<x-layout.auth title="Masuk" max-width="max-w-lg">
+<x-layout.auth title="Masuk">
     <div
         x-data="{
             selected: @js($selectedTarget),
-            search: '',
             labels: @js($targetLabels),
             get submitLabel() {
                 if (this.selected && this.labels[this.selected]) {
@@ -37,9 +35,9 @@
     >
         {{-- Card Header --}}
         <div class="flex flex-col gap-gutter-xs">
-            <h2 class="font-headline text-headline-lg text-on-surface-card">Masuk ke Portal SSO</h2>
+            <h2 class="font-headline text-headline-lg text-on-surface-card">Masuk ke Portal Jazzman</h2>
             <p class="font-body text-body-md text-on-surface-muted">
-                Pilih Web / Project tujuan terlebih dahulu, lalu masukkan username atau email dan kata sandi Anda.
+                Pilih Web / Project tujuan, lalu masukkan username atau email dan kata sandi Anda.
             </p>
         </div>
 
@@ -53,106 +51,21 @@
         @endif
 
         {{-- Login Form --}}
-        <x-form.form :action="route('login')" method="POST" class="flex flex-col gap-gutter-lg space-y-0">
-            <input type="hidden" name="target" :value="selected">
+        <x-form.form :action="route('login')" method="POST" class="flex flex-col gap-gutter-sm space-y-0">
             @if ($ssoState !== '')
                 <input type="hidden" name="sso_state" value="{{ $ssoState }}">
             @endif
 
-            {{-- Step 1: Web / Project Selector --}}
-            <div class="flex flex-col gap-gutter-sm">
-                <div class="flex items-center justify-between gap-2">
-                    <label class="font-label text-label-lg text-on-surface-card">
-                        Web / Project Tujuan <span class="text-crimson">*</span>
-                    </label>
-                    @if ($projects->count() > 4)
-                        <input
-                            type="search"
-                            x-model="search"
-                            placeholder="Cari aplikasi..."
-                            class="w-40 px-2.5 py-1 text-body-sm rounded-ui-sm border border-outline-strong bg-surface-subtle text-on-surface-card placeholder:text-on-surface-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
-                        >
-                    @endif
-                </div>
+            <x-form.select
+                name="target"
+                label="Web / Project Tujuan"
+                placeholder="-- Pilih Web / Project Tujuan --"
+                :options="$targetOptions"
+                :value="$selectedTarget"
+                x-model="selected"
+                required
+            />
 
-                @if ($projects->isNotEmpty())
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm max-h-60 overflow-y-auto pr-0.5">
-                        @foreach ($projects as $project)
-                            @php
-                                $host = (string) parse_url((string) $project->base_url, PHP_URL_HOST);
-                                $port = parse_url((string) $project->base_url, PHP_URL_PORT);
-                                $domainLabel = $host !== '' ? ($port ? "{$host}:{$port}" : $host) : (string) $project->base_url;
-                                $searchKey = \Illuminate\Support\Str::lower($project->name.' '.$project->slug.' '.$domainLabel);
-                            @endphp
-                            <button
-                                type="button"
-                                x-show="search.trim() === '' || @js($searchKey).includes(search.toLowerCase().trim())"
-                                @click="selected = @js((string) $project->getKey())"
-                                :class="selected === @js((string) $project->getKey())
-                                    ? 'border-primary bg-primary-container/50 ring-2 ring-primary/20'
-                                    : 'border-outline bg-surface-subtle/50 hover:border-outline-strong hover:bg-surface-subtle'"
-                                class="p-gutter-md rounded-ui border text-left transition-all cursor-pointer flex items-start gap-gutter-md"
-                            >
-                                <span
-                                    :class="selected === @js((string) $project->getKey()) ? 'bg-primary text-on-primary' : 'bg-surface-card text-primary border border-outline'"
-                                    class="w-9 h-9 rounded-ui flex items-center justify-center shrink-0 transition-colors"
-                                >
-                                    <x-ui.icon :name="$project->icon" class="w-4 h-4" />
-                                </span>
-
-                                <span class="flex flex-col min-w-0 flex-1">
-                                    <span class="font-title text-title-sm text-on-surface-card truncate">{{ $project->name }}</span>
-                                    <span class="font-mono text-[11px] text-on-surface-muted truncate">{{ $domainLabel }}</span>
-                                </span>
-
-                                <span
-                                    x-cloak
-                                    x-show="selected === @js((string) $project->getKey())"
-                                    class="shrink-0 mt-0.5"
-                                >
-                                    <x-heroicon-s-check-circle class="w-4 h-4 text-primary" />
-                                </span>
-                            </button>
-                        @endforeach
-                    </div>
-                @endif
-
-                @if ($allowPortalLogin)
-                    <button
-                        type="button"
-                        @click="selected = '__portal__'"
-                        :class="selected === '__portal__'
-                            ? 'border-primary bg-primary-container/50 ring-2 ring-primary/20'
-                            : 'border-outline bg-surface-card hover:border-outline-strong hover:bg-surface-subtle'"
-                        class="w-full px-gutter-md py-gutter-sm rounded-ui border text-left transition-all cursor-pointer flex items-center justify-between gap-gutter-md"
-                    >
-                        <span class="flex items-center gap-gutter-md min-w-0">
-                            <span
-                                :class="selected === '__portal__' ? 'bg-primary text-on-primary' : 'bg-sidebar-bg text-sidebar-accent'"
-                                class="w-8 h-8 rounded-ui flex items-center justify-center shrink-0 transition-colors"
-                            >
-                                <x-heroicon-o-shield-check class="w-4 h-4" />
-                            </span>
-                            <span class="flex flex-col min-w-0">
-                                <span class="font-label text-label-lg text-on-surface-card">Portal Admin SSO</span>
-                                <span class="font-body text-xs text-on-surface-muted truncate">Kelola pengguna, master project &amp; hak akses</span>
-                            </span>
-                        </span>
-
-                        <span
-                            x-cloak
-                            x-show="selected === '__portal__'"
-                            class="shrink-0"
-                        >
-                            <x-heroicon-s-check-circle class="w-4 h-4 text-primary" />
-                        </span>
-                    </button>
-                @endif
-
-                <x-form.error name="target" />
-            </div>
-
-            {{-- Step 2: Credentials --}}
             <x-form.input
                 name="login"
                 type="text"
